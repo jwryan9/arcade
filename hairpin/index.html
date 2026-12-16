@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="color-scheme" content="light dark">
+    <title>Hairpin</title>
+    <link rel="icon" href="logo.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Courier+Prime:wght@400;700&family=Rubik:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="styles.css">
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <svg width="0" height="0" class="defs" aria-hidden="true" focusable="false">
+      <filter id="ink">
+        <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4" result="n"/>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="1.6" result="d"/>
+        <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.4 1.6" result="speckle"/>
+        <feComposite in="d" in2="speckle" operator="in"/>
+      </filter>
+    </svg>
+
+    <section id="title" class="menu" aria-labelledby="title-heading">
+      <div class="card">
+        <div class="stub">
+          <div class="brand">
+            <img src="logo.svg" alt="" width="64" height="64">
+            <div>
+              <h1 id="title-heading" class="wordmark">Hairpin</h1>
+              <p class="tagline">One car, one stage, against the clock.</p>
+            </div>
+          </div>
+        </div>
+        <div class="perf" aria-hidden="true"></div>
+        <div class="body">
+          <dl class="keys-list">
+            <dt><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd></dt>
+            <dd>Steer, accelerate and brake (or WASD). On a phone, use the pads.</dd>
+            <dt><kbd>Space</kbd></dt>
+            <dd>Handbrake, for the tight ones</dd>
+            <dt><kbd>R</kbd></dt>
+            <dd>Back on the road. Costs 3 s, unless the car is already being put back.</dd>
+            <dt><kbd>Esc</kbd></dt>
+            <dd>Pause</dd>
+          </dl>
+          <div class="row-actions">
+            <button type="button" class="btn go" data-action="stages" data-autofocus>Choose a stage</button>
+          </div>
+          <div class="toggles">
+            <label class="toggle"><input type="checkbox" data-setting="sound"> Sound</label>
+            <label class="toggle"><input type="checkbox" data-setting="voice"> Co-driver voice</label>
+            <label class="toggle"><input type="checkbox" data-setting="ghost"> Ghost</label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="stages" class="menu" aria-labelledby="stages-heading" hidden>
+      <div class="card">
+        <div class="stub">
+          <h2 id="stages-heading">Stages</h2>
+          <p class="sub">Your best time on each, and the medal it earned.</p>
+        </div>
+        <div class="perf" aria-hidden="true"></div>
+        <div class="body">
+          <ul id="stage-list" class="legs"></ul>
+          <div class="row-actions">
+            <button type="button" class="btn go" data-action="cars">Choose a car</button>
+            <button type="button" class="btn quiet" data-action="title">Back</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="cars" class="menu wide" aria-labelledby="cars-heading" hidden>
+      <div class="card">
+        <div class="stub">
+          <h2 id="cars-heading">Cars</h2>
+          <p id="cars-sub" class="sub"></p>
+        </div>
+        <div class="perf" aria-hidden="true"></div>
+        <div class="body">
+          <ul id="car-list" class="cars"></ul>
+          <div class="row-actions">
+            <button type="button" class="btn go" data-action="start">Start stage</button>
+            <button type="button" class="btn quiet" data-action="stages">Back</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="results" class="menu" aria-labelledby="result-stage" hidden>
+      <div class="card">
+        <div class="stub">
+          <h2 id="result-stage"></h2>
+          <p id="result-car" class="sub"></p>
+        </div>
+        <div class="perf" aria-hidden="true"></div>
+        <div class="body">
+          <p id="result-time" class="result-time"></p>
+          <p id="result-delta" class="delta"></p>
+          <p id="result-penalty" class="penalty-note" hidden></p>
+          <p class="result-stamp"><span id="result-medal" class="stamp big"></span></p>
+          <dl class="targets">
+            <dt>Gold</dt>
+            <dt>Silver</dt>
+            <dt>Bronze</dt>
+            <dd id="result-gold"></dd>
+            <dd id="result-silver"></dd>
+            <dd id="result-bronze"></dd>
+          </dl>
+          <section id="board" class="board" aria-labelledby="board-heading" hidden>
+            <h3 id="board-heading">Fastest on this stage</h3>
+            <div id="board-filters" class="chips" role="group" aria-label="Show times from"></div>
+            <ol id="board-rows" class="board-rows"></ol>
+            <p id="board-you" class="board-you" hidden></p>
+          </section>
+          <div class="row-actions">
+            <button type="button" class="btn go" data-action="start" data-autofocus>Drive again</button>
+            <button type="button" class="btn" data-action="stages">Change stage</button>
+            <button type="button" class="btn" data-action="cars">Change car</button>
+          </div>
+          <p class="hint">Press <kbd>R</kbd> to drive again.</p>
+        </div>
+      </div>
+    </section>
+
+    <main id="game" class="game" hidden>
+      <canvas id="screen" class="screen" aria-label="Stage, seen from above the car"></canvas>
+
+      <div class="hud" aria-live="off">
+        <p class="hud-time"><span class="hud-label">Time</span> <span id="hud-time">0:00.00</span> <span id="hud-penalty" class="hud-penalty" hidden></span></p>
+        <p class="hud-speed"><span id="hud-speed">0</span> <span class="hud-label">km/h</span></p>
+        <div class="hud-bar" aria-hidden="true"><div id="hud-progress" class="hud-progress"></div></div>
+        <p id="hud-surface" class="hud-surface" hidden></p>
+      </div>
+
+      <p id="hud-split" class="hud-split" hidden>
+        <span id="hud-split-time"></span>
+        <span id="hud-split-gap" class="hud-split-gap" hidden></span>
+      </p>
+
+      <p id="note" class="note" data-direction="left" hidden>
+        <span id="note-grade" class="note-grade"></span>
+        <span id="note-arrow" class="note-arrow" aria-hidden="true"></span>
+        <span id="note-call" class="note-call"></span>
+      </p>
+
+      <p id="countdown" class="countdown" hidden></p>
+
+      <p id="warning" class="warning" role="status" hidden></p>
+
+      <div class="pads" role="group" aria-label="Touch controls">
+        <div class="pad-steer">
+          <button type="button" id="pad-left" class="pad" aria-label="Steer left">&#9664;</button>
+          <button type="button" id="pad-right" class="pad" aria-label="Steer right">&#9654;</button>
+        </div>
+        <div class="pad-pedals">
+          <button type="button" id="pad-handbrake" class="pad pad-wide" aria-label="Handbrake">Handbrake</button>
+          <button type="button" id="pad-brake" class="pad" aria-label="Brake">Brake</button>
+          <button type="button" id="pad-throttle" class="pad pad-gas" aria-label="Gas">Gas</button>
+        </div>
+      </div>
+
+      <p class="keys">Arrows or WASD drive · Space handbrake · R reset · Esc pause</p>
+
+      <section id="pause" class="pause" aria-labelledby="pause-heading" hidden>
+        <div class="card">
+          <div class="stub">
+            <h2 id="pause-heading">Paused</h2>
+            <p id="pause-sub" class="sub"></p>
+          </div>
+          <div class="perf" aria-hidden="true"></div>
+          <div class="body">
+            <div class="row-actions stacked">
+              <button type="button" id="resume" class="btn go" data-action="resume">Resume</button>
+              <button type="button" class="btn" data-action="start">Restart stage</button>
+              <button type="button" class="btn" data-action="stages">Change stage</button>
+              <button type="button" class="btn quiet" data-action="cars">Change car</button>
+            </div>
+            <div class="toggles">
+              <label class="toggle"><input type="checkbox" data-setting="sound"> Sound</label>
+              <label class="toggle"><input type="checkbox" data-setting="voice"> Co-driver voice</label>
+              <label class="toggle"><input type="checkbox" data-setting="ghost"> Ghost</label>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
